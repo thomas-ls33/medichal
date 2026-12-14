@@ -9,19 +9,13 @@ use App\Application\Service\AppointmentService;
 use App\Application\Service\AvailabilityService;
 use App\Application\Service\DocumentService;
 use App\Application\Service\PatientService;
-use App\Application\Service\PractitionerCalendarService;
 use App\Application\Service\PractitionerService;
 use App\Domain\Repository\AppointmentRepositoryInterface;
 use App\Domain\Repository\AvailabilityRepositoryInterface;
 use App\Domain\Repository\DocumentRepositoryInterface;
 use App\Domain\Repository\PatientRepositoryInterface;
-use App\Domain\Repository\PractitionerCalendarRepositoryInterface;
 use App\Domain\Repository\PractitionerRepositoryInterface;
-use App\Domain\Service\PractitionerCalendarInterface;
 use App\Domain\Service\SlotCalculatorService;
-use App\Infrastructure\Calendar\HttpIcalContentFetcher;
-use App\Infrastructure\Calendar\IcalContentFetcherInterface;
-use App\Infrastructure\Calendar\IcalPractitionerCalendar;
 use App\Infrastructure\Container\Container;
 use App\Infrastructure\Controller\AppointmentController;
 use App\Infrastructure\Controller\AvailabilityController;
@@ -29,7 +23,6 @@ use App\Infrastructure\Controller\DocumentController;
 use App\Infrastructure\Controller\HealthController;
 use App\Infrastructure\Controller\OpenApiController;
 use App\Infrastructure\Controller\PatientController;
-use App\Infrastructure\Controller\PractitionerCalendarController;
 use App\Infrastructure\Controller\PractitionerController;
 use App\Infrastructure\Http\Request;
 use App\Infrastructure\Http\Response;
@@ -39,7 +32,6 @@ use App\Infrastructure\Persistence\Json\JsonAvailabilityRepository;
 use App\Infrastructure\Persistence\Json\JsonDatabase;
 use App\Infrastructure\Persistence\Json\JsonDocumentRepository;
 use App\Infrastructure\Persistence\Json\JsonPatientRepository;
-use App\Infrastructure\Persistence\Json\JsonPractitionerCalendarRepository;
 use App\Infrastructure\Persistence\Json\JsonPractitionerRepository;
 
 class Bootstrap
@@ -74,20 +66,9 @@ class Bootstrap
             return new JsonDocumentRepository($c->get(JsonDatabase::class));
         });
 
-        $container->singleton(PractitionerCalendarRepositoryInterface::class, function (Container $c) {
-            return new JsonPractitionerCalendarRepository($c->get(JsonDatabase::class));
-        });
-
         // 2. Domain Services & Enterprise Service Mesh Mediator
         $container->singleton(EnterpriseServiceMeshMediator::class, fn() => EnterpriseServiceMeshMediator::getInstance());
         $container->singleton(SlotCalculatorService::class, fn() => new SlotCalculatorService());
-        $container->singleton(IcalContentFetcherInterface::class, fn() => new HttpIcalContentFetcher());
-        $container->singleton(PractitionerCalendarInterface::class, function (Container $c) {
-            return new IcalPractitionerCalendar(
-                $c->get(PractitionerCalendarRepositoryInterface::class),
-                $c->get(IcalContentFetcherInterface::class)
-            );
-        });
 
         // 3. Application Services
         $container->singleton(PractitionerService::class, function (Container $c) {
@@ -120,15 +101,16 @@ class Bootstrap
                 patientRepository: $c->get(PatientRepositoryInterface::class),
                 availabilityRepository: $c->get(AvailabilityRepositoryInterface::class),
                 slotCalculatorService: $c->get(SlotCalculatorService::class),
-                serviceMeshMediator: $c->get(EnterpriseServiceMeshMediator::class),
-                practitionerCalendar: $c->get(PractitionerCalendarInterface::class)
+                serviceMeshMediator: $c->get(EnterpriseServiceMeshMediator::class)
             );
         });
 
-        $container->singleton(PractitionerCalendarService::class, function (Container $c) {
-            return new PractitionerCalendarService(
-                $c->get(PractitionerRepositoryInterface::class),
-                $c->get(PractitionerCalendarRepositoryInterface::class)
+        $container->singleton(DocumentService::class, function (Container $c) {
+            return new DocumentService(
+                documentRepository: $c->get(DocumentRepositoryInterface::class),
+                patientRepository: $c->get(PatientRepositoryInterface::class),
+                practitionerRepository: $c->get(PractitionerRepositoryInterface::class),
+                serviceMeshMediator: $c->get(EnterpriseServiceMeshMediator::class)
             );
         });
 
@@ -163,10 +145,6 @@ class Bootstrap
 
         $container->singleton(DocumentController::class, function (Container $c) {
             return new DocumentController($c->get(DocumentService::class));
-        });
-
-        $container->singleton(PractitionerCalendarController::class, function (Container $c) {
-            return new PractitionerCalendarController($c->get(PractitionerCalendarService::class));
         });
 
         $container->singleton(HealthController::class, function (Container $c) {
@@ -205,8 +183,6 @@ class Bootstrap
         $appointmentController = $c->get(AppointmentController::class);
         /** @var DocumentController $documentController */
         $documentController = $c->get(DocumentController::class);
-        /** @var PractitionerCalendarController $calendarController */
-        $calendarController = $c->get(PractitionerCalendarController::class);
 
         // System & Documentation
         $router->get('/', fn(Request $r) => $openApiController->docs($r));
@@ -226,11 +202,6 @@ class Bootstrap
         $router->get('/api/practitioners/{id}', fn(Request $r) => $practitionerController->show($r));
         $router->put('/api/practitioners/{id}', fn(Request $r) => $practitionerController->update($r));
         $router->delete('/api/practitioners/{id}', fn(Request $r) => $practitionerController->delete($r));
-
-        // Practitioner personal iCal calendar
-        $router->get('/api/practitioners/{id}/calendar', fn(Request $r) => $calendarController->show($r));
-        $router->put('/api/practitioners/{id}/calendar', fn(Request $r) => $calendarController->set($r));
-        $router->delete('/api/practitioners/{id}/calendar', fn(Request $r) => $calendarController->delete($r));
 
         // Practitioner Availabilities & Slots
         $router->get('/api/practitioners/{id}/availabilities', fn(Request $r) => $availabilityController->index($r));

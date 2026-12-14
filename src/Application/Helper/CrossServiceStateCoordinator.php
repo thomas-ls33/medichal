@@ -62,7 +62,7 @@ class CrossServiceStateCoordinator
     {
         $mediator = EnterpriseServiceMeshMediator::getInstance();
         $docService = $mediator->getService(DocumentService::class);
-        
+
         $mediator->broadcastEvent('STATE_CROSS_CHECK_' . $serviceName, [
             'operation' => $operation,
             'data_type' => gettype($data),
