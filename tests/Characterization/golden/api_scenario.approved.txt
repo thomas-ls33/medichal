@@ -1,0 +1,808 @@
+### GET /api/specialities
+200
+{
+    "success": true,
+    "data": [
+        {
+            "key": "GENERAL_PRACTICE",
+            "label": "Médecin généraliste"
+        },
+        {
+            "key": "CARDIOLOGY",
+            "label": "Cardiologue"
+        },
+        {
+            "key": "DERMATOLOGY",
+            "label": "Dermatologue"
+        },
+        {
+            "key": "DENTISTRY",
+            "label": "Chirurgien-dentiste"
+        },
+        {
+            "key": "OPHTHALMOLOGY",
+            "label": "Ophtalmologue"
+        },
+        {
+            "key": "PEDIATRICS",
+            "label": "Pédiatre"
+        },
+        {
+            "key": "GYNECOLOGY",
+            "label": "Gynécologue"
+        },
+        {
+            "key": "PSYCHIATRY",
+            "label": "Psychiatre"
+        },
+        {
+            "key": "PHYSIOTHERAPY",
+            "label": "Masseur-kinésithérapeute"
+        },
+        {
+            "key": "OSTEOPATHY",
+            "label": "Ostéopathe"
+        },
+        {
+            "key": "RADIOLOGY",
+            "label": "Radiologue"
+        },
+        {
+            "key": "ORTHOPEDICS",
+            "label": "Chirurgien orthopédiste"
+        },
+        {
+            "key": "ENT",
+            "label": "Oto-rhino-laryngologiste (ORL)"
+        },
+        {
+            "key": "OTHER",
+            "label": "Autre spécialité"
+        }
+    ]
+}
+### POST /api/practitioners {"first_name":"Sophie","last_name":"Martin","email":"sophie.martin@test.local","phone":"0100000000","speciality":"Médecin généraliste","address":"1 rue de la Paix","city":"Paris","zip_code":"75001","slot_duration_minutes":30}
+201
+{
+    "success": true,
+    "data": {
+        "id": "<ID1>",
+        "first_name": "Sophie",
+        "last_name": "Martin",
+        "full_name": "Dr Sophie Martin",
+        "email": "sophie.martin@test.local",
+        "phone": "0100000000",
+        "speciality": "Médecin généraliste",
+        "speciality_key": "GENERAL_PRACTICE",
+        "address": "1 rue de la Paix",
+        "city": "Paris",
+        "zip_code": "75001",
+        "consultation_fee": 25,
+        "slot_duration_minutes": 30,
+        "bio": null,
+        "rpps_number": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### POST /api/patients {"first_name":"Jean","last_name":"Dupont","email":"jean@test.local","phone":"0600000001"}
+201
+{
+    "success": true,
+    "data": {
+        "id": "<ID2>",
+        "first_name": "Jean",
+        "last_name": "Dupont",
+        "full_name": "Jean Dupont",
+        "email": "jean@test.local",
+        "phone": "0600000001",
+        "birth_date": null,
+        "social_security_number": null,
+        "address": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### POST /api/patients {"first_name":"Claire","last_name":"Dubois","email":"claire@test.local","phone":"0600000002"}
+201
+{
+    "success": true,
+    "data": {
+        "id": "<ID3>",
+        "first_name": "Claire",
+        "last_name": "Dubois",
+        "full_name": "Claire Dubois",
+        "email": "claire@test.local",
+        "phone": "0600000002",
+        "birth_date": null,
+        "social_security_number": null,
+        "address": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### POST /api/practitioners/<ID1>/availabilities {"day_of_week":1,"start_time":"09:00","end_time":"12:00"}
+200
+{
+    "success": true,
+    "data": [
+        {
+            "id": "<ID4>",
+            "practitioner_id": "<ID1>",
+            "day_of_week": 1,
+            "day_name": "Lundi",
+            "start_time": "09:00",
+            "end_time": "12:00",
+            "is_recurring": true,
+            "specific_date": null,
+            "is_day_off": false,
+            "created_at": "<TS>"
+        }
+    ]
+}
+### GET /api/practitioners/<ID1>/availabilities
+200
+{
+    "success": true,
+    "data": [
+        {
+            "id": "<ID4>",
+            "practitioner_id": "<ID1>",
+            "day_of_week": 1,
+            "day_name": "Lundi",
+            "start_time": "09:00",
+            "end_time": "12:00",
+            "is_recurring": true,
+            "specific_date": null,
+            "is_day_off": false,
+            "created_at": "<TS>"
+        }
+    ]
+}
+### GET /api/practitioners/<ID1>
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID1>",
+        "first_name": "Sophie",
+        "last_name": "Martin",
+        "full_name": "Dr Sophie Martin",
+        "email": "sophie.martin@test.local",
+        "phone": "0100000000",
+        "speciality": "Médecin généraliste",
+        "speciality_key": "GENERAL_PRACTICE",
+        "address": "1 rue de la Paix",
+        "city": "Paris",
+        "zip_code": "75001",
+        "consultation_fee": 25,
+        "slot_duration_minutes": 30,
+        "bio": null,
+        "rpps_number": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### GET /api/practitioners ?city=Paris
+200
+{
+    "success": true,
+    "data": [
+        {
+            "id": "<ID1>",
+            "first_name": "Sophie",
+            "last_name": "Martin",
+            "full_name": "Dr Sophie Martin",
+            "email": "sophie.martin@test.local",
+            "phone": "0100000000",
+            "speciality": "Médecin généraliste",
+            "speciality_key": "GENERAL_PRACTICE",
+            "address": "1 rue de la Paix",
+            "city": "Paris",
+            "zip_code": "75001",
+            "consultation_fee": 25,
+            "slot_duration_minutes": 30,
+            "bio": null,
+            "rpps_number": null,
+            "created_at": "<TS>",
+            "updated_at": "<TS>"
+        }
+    ]
+}
+### GET /api/practitioners/<ID1>/slots ?date=2030-01-07
+200
+{
+    "success": true,
+    "data": {
+        "practitioner_id": "<ID1>",
+        "period": {
+            "start_date": "2030-01-07",
+            "end_date": "2030-01-07"
+        },
+        "slots": {
+            "2030-01-07": [
+                {
+                    "start_time": "2030-01-07T09:00:00+00:00",
+                    "end_time": "2030-01-07T09:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T09:30:00+00:00",
+                    "end_time": "2030-01-07T10:00:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T10:00:00+00:00",
+                    "end_time": "2030-01-07T10:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T10:30:00+00:00",
+                    "end_time": "2030-01-07T11:00:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T11:00:00+00:00",
+                    "end_time": "2030-01-07T11:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T11:30:00+00:00",
+                    "end_time": "2030-01-07T12:00:00+00:00",
+                    "duration_minutes": 30
+                }
+            ]
+        }
+    }
+}
+### POST /api/appointments {"practitioner_id":"<ID1>","patient_id":"<ID2>","start_time":"2030-01-07 10:00","end_time":"2030-01-07 10:30"}
+201
+{
+    "success": true,
+    "data": {
+        "id": "<ID5>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T10:00:00+00:00",
+            "end_time": "2030-01-07T10:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T10:00:00+00:00",
+        "end_time": "2030-01-07T10:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "CONFIRMED",
+        "reason": "Consultation standard",
+        "notes": null,
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### POST /api/appointments {"practitioner_id":"<ID1>","patient_id":"<ID3>","start_time":"2030-01-07 10:00","end_time":"2030-01-07 10:30"}
+409
+{
+    "success": false,
+    "error": {
+        "code": 409,
+        "message": "Le praticien (ID: <ID1>) a déjà un rendez-vous planifié sur le créneau du 07/01/2030 10:00."
+    }
+}
+### POST /api/appointments {"practitioner_id":"<ID1>","patient_id":"<ID3>","start_time":"2030-01-07 14:00","end_time":"2030-01-07 14:30"}
+400
+{
+    "success": false,
+    "error": {
+        "code": 400,
+        "message": "Le créneau demandé (07/01/2030 14:00) se situe en dehors des heures de consultation du praticien."
+    }
+}
+### POST /api/appointments {"practitioner_id":"<ID1>","patient_id":"<ID3>","start_time":"2000-01-03 10:00","end_time":"2000-01-03 10:30"}
+400
+{
+    "success": false,
+    "error": {
+        "code": 400,
+        "message": "Impossible de réserver un rendez-vous dans le passé (2000-01-03 10:00)."
+    }
+}
+### POST /api/appointments {"practitioner_id":"inconnu","patient_id":"<ID3>","start_time":"2030-01-07 10:00","end_time":"2030-01-07 10:30"}
+404
+{
+    "success": false,
+    "error": {
+        "code": 404,
+        "message": "Praticien with ID \"inconnu\" was not found."
+    }
+}
+### POST /api/appointments {"practitioner_id":"<ID1>"}
+422
+{
+    "success": false,
+    "error": {
+        "code": 422,
+        "message": "Les paramètres de réservation de rendez-vous sont invalides.",
+        "details": {
+            "patient_id": [
+                "L'identifiant du patient est obligatoire."
+            ],
+            "start_time": [
+                "L'heure de début du rendez-vous est obligatoire."
+            ]
+        }
+    }
+}
+### GET /api/practitioners/<ID1>/slots ?date=2030-01-07
+200
+{
+    "success": true,
+    "data": {
+        "practitioner_id": "<ID1>",
+        "period": {
+            "start_date": "2030-01-07",
+            "end_date": "2030-01-07"
+        },
+        "slots": {
+            "2030-01-07": [
+                {
+                    "start_time": "2030-01-07T09:00:00+00:00",
+                    "end_time": "2030-01-07T09:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T09:30:00+00:00",
+                    "end_time": "2030-01-07T10:00:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T10:30:00+00:00",
+                    "end_time": "2030-01-07T11:00:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T11:00:00+00:00",
+                    "end_time": "2030-01-07T11:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T11:30:00+00:00",
+                    "end_time": "2030-01-07T12:00:00+00:00",
+                    "duration_minutes": 30
+                }
+            ]
+        }
+    }
+}
+### GET /api/appointments/<ID5>
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID5>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T10:00:00+00:00",
+            "end_time": "2030-01-07T10:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T10:00:00+00:00",
+        "end_time": "2030-01-07T10:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "CONFIRMED",
+        "reason": "Consultation standard",
+        "notes": null,
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### GET /api/appointments/inconnu
+404
+{
+    "success": false,
+    "error": {
+        "code": 404,
+        "message": "Rendez-vous with ID \"inconnu\" was not found."
+    }
+}
+### GET /api/practitioners/<ID1>/appointments ?from=2030-01-01&to=2030-01-31
+200
+{
+    "success": true,
+    "data": [
+        {
+            "id": "<ID5>",
+            "practitioner_id": "<ID1>",
+            "patient_id": "<ID2>",
+            "slot": {
+                "start_time": "2030-01-07T10:00:00+00:00",
+                "end_time": "2030-01-07T10:30:00+00:00",
+                "duration_minutes": 30
+            },
+            "start_time": "2030-01-07T10:00:00+00:00",
+            "end_time": "2030-01-07T10:30:00+00:00",
+            "duration_minutes": 30,
+            "status": "CONFIRMED",
+            "reason": "Consultation standard",
+            "notes": null,
+            "cancellation_reason": null,
+            "created_at": "<TS>",
+            "updated_at": "<TS>"
+        }
+    ]
+}
+### GET /api/practitioners/<ID1>/appointments ?status=CONFIRMED
+200
+{
+    "success": true,
+    "data": [
+        {
+            "id": "<ID5>",
+            "practitioner_id": "<ID1>",
+            "patient_id": "<ID2>",
+            "slot": {
+                "start_time": "2030-01-07T10:00:00+00:00",
+                "end_time": "2030-01-07T10:30:00+00:00",
+                "duration_minutes": 30
+            },
+            "start_time": "2030-01-07T10:00:00+00:00",
+            "end_time": "2030-01-07T10:30:00+00:00",
+            "duration_minutes": 30,
+            "status": "CONFIRMED",
+            "reason": "Consultation standard",
+            "notes": null,
+            "cancellation_reason": null,
+            "created_at": "<TS>",
+            "updated_at": "<TS>"
+        }
+    ]
+}
+### GET /api/patients/<ID2>/appointments
+200
+{
+    "success": true,
+    "data": [
+        {
+            "id": "<ID5>",
+            "practitioner_id": "<ID1>",
+            "patient_id": "<ID2>",
+            "slot": {
+                "start_time": "2030-01-07T10:00:00+00:00",
+                "end_time": "2030-01-07T10:30:00+00:00",
+                "duration_minutes": 30
+            },
+            "start_time": "2030-01-07T10:00:00+00:00",
+            "end_time": "2030-01-07T10:30:00+00:00",
+            "duration_minutes": 30,
+            "status": "CONFIRMED",
+            "reason": "Consultation standard",
+            "notes": null,
+            "cancellation_reason": null,
+            "created_at": "<TS>",
+            "updated_at": "<TS>"
+        }
+    ]
+}
+### PUT /api/appointments/<ID5> {"reason":"Suivi","notes":"RAS"}
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID5>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T10:00:00+00:00",
+            "end_time": "2030-01-07T10:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T10:00:00+00:00",
+        "end_time": "2030-01-07T10:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "CONFIRMED",
+        "reason": "Suivi",
+        "notes": "RAS",
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### PATCH /api/appointments/<ID5>/reschedule {"start_time":"2030-01-07 11:00","end_time":"2030-01-07 11:30","reason":"Décalage"}
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID5>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T11:00:00+00:00",
+            "end_time": "2030-01-07T11:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T11:00:00+00:00",
+        "end_time": "2030-01-07T11:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "CONFIRMED",
+        "reason": "Suivi",
+        "notes": "RAS\nReporté: Décalage",
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### PATCH /api/appointments/<ID5>/cancel {"reason":"Patient malade"}
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID5>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T11:00:00+00:00",
+            "end_time": "2030-01-07T11:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T11:00:00+00:00",
+        "end_time": "2030-01-07T11:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "CANCELLED",
+        "reason": "Suivi",
+        "notes": "RAS\nReporté: Décalage",
+        "cancellation_reason": "Patient malade",
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### PATCH /api/appointments/<ID5>/cancel {"reason":"Déjà annulé"}
+400
+{
+    "success": false,
+    "error": {
+        "code": 400,
+        "message": "Impossible d'annuler un rendez-vous avec le statut \"CANCELLED\"."
+    }
+}
+### PATCH /api/appointments/<ID5>/complete
+400
+{
+    "success": false,
+    "error": {
+        "code": 400,
+        "message": "Impossible de marquer comme terminé un rendez-vous annulé."
+    }
+}
+### POST /api/appointments {"practitioner_id":"<ID1>","patient_id":"<ID2>","start_time":"2030-01-07 09:00","end_time":"2030-01-07 09:30"}
+201
+{
+    "success": true,
+    "data": {
+        "id": "<ID6>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T09:00:00+00:00",
+            "end_time": "2030-01-07T09:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T09:00:00+00:00",
+        "end_time": "2030-01-07T09:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "CONFIRMED",
+        "reason": "Consultation standard",
+        "notes": null,
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### PATCH /api/appointments/<ID6>/complete
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID6>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T09:00:00+00:00",
+            "end_time": "2030-01-07T09:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T09:00:00+00:00",
+        "end_time": "2030-01-07T09:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "COMPLETED",
+        "reason": "Consultation standard",
+        "notes": null,
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### PATCH /api/appointments/<ID6>/no-show
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID6>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID2>",
+        "slot": {
+            "start_time": "2030-01-07T09:00:00+00:00",
+            "end_time": "2030-01-07T09:30:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T09:00:00+00:00",
+        "end_time": "2030-01-07T09:30:00+00:00",
+        "duration_minutes": 30,
+        "status": "NO_SHOW",
+        "reason": "Consultation standard",
+        "notes": null,
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### POST /api/appointments {"practitioner_id":"<ID1>","patient_id":"<ID3>","start_time":"2030-01-07 09:30","end_time":"2030-01-07 10:00"}
+201
+{
+    "success": true,
+    "data": {
+        "id": "<ID7>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID3>",
+        "slot": {
+            "start_time": "2030-01-07T09:30:00+00:00",
+            "end_time": "2030-01-07T10:00:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T09:30:00+00:00",
+        "end_time": "2030-01-07T10:00:00+00:00",
+        "duration_minutes": 30,
+        "status": "CONFIRMED",
+        "reason": "Consultation standard",
+        "notes": null,
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### PATCH /api/appointments/<ID7>/no-show
+200
+{
+    "success": true,
+    "data": {
+        "id": "<ID7>",
+        "practitioner_id": "<ID1>",
+        "patient_id": "<ID3>",
+        "slot": {
+            "start_time": "2030-01-07T09:30:00+00:00",
+            "end_time": "2030-01-07T10:00:00+00:00",
+            "duration_minutes": 30
+        },
+        "start_time": "2030-01-07T09:30:00+00:00",
+        "end_time": "2030-01-07T10:00:00+00:00",
+        "duration_minutes": 30,
+        "status": "NO_SHOW",
+        "reason": "Consultation standard",
+        "notes": null,
+        "cancellation_reason": null,
+        "created_at": "<TS>",
+        "updated_at": "<TS>"
+    }
+}
+### GET /api/practitioners/<ID1>/slots ?date=2030-01-07
+200
+{
+    "success": true,
+    "data": {
+        "practitioner_id": "<ID1>",
+        "period": {
+            "start_date": "2030-01-07",
+            "end_date": "2030-01-07"
+        },
+        "slots": {
+            "2030-01-07": [
+                {
+                    "start_time": "2030-01-07T09:00:00+00:00",
+                    "end_time": "2030-01-07T09:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T09:30:00+00:00",
+                    "end_time": "2030-01-07T10:00:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T10:00:00+00:00",
+                    "end_time": "2030-01-07T10:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T10:30:00+00:00",
+                    "end_time": "2030-01-07T11:00:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T11:00:00+00:00",
+                    "end_time": "2030-01-07T11:30:00+00:00",
+                    "duration_minutes": 30
+                },
+                {
+                    "start_time": "2030-01-07T11:30:00+00:00",
+                    "end_time": "2030-01-07T12:00:00+00:00",
+                    "duration_minutes": 30
+                }
+            ]
+        }
+    }
+}
+### GET /api/health
+200
+{
+    "success": true,
+    "data": {
+        "status": "healthy",
+        "service": "Santé Connect API - Prise de rendez-vous médicaux",
+        "version": "1.0.0",
+        "timestamp": "<TS>",
+        "statistics": {
+            "practitioners": 1,
+            "patients": 2
+        }
+    }
+}
+### DELETE /api/patients/<ID3>
+204
+null
+### GET /api/patients/<ID3>
+404
+{
+    "success": false,
+    "error": {
+        "code": 404,
+        "message": "Patient with ID \"<ID3>\" was not found."
+    }
+}
+### DELETE /api/patients/inconnu
+404
+{
+    "success": false,
+    "error": {
+        "code": 404,
+        "message": "Patient with ID \"inconnu\" was not found."
+    }
+}
+### DELETE /api/availabilities/<ID4>
+204
+null
+### DELETE /api/practitioners/<ID1>
+204
+null
+### GET /api/practitioners/<ID1>
+404
+{
+    "success": false,
+    "error": {
+        "code": 404,
+        "message": "Praticien with ID \"<ID1>\" was not found."
+    }
+}
+### GET /api/health
+200
+{
+    "success": true,
+    "data": {
+        "status": "healthy",
+        "service": "Santé Connect API - Prise de rendez-vous médicaux",
+        "version": "1.0.0",
+        "timestamp": "<TS>",
+        "statistics": {
+            "practitioners": 0,
+            "patients": 1
+        }
+    }
+}
