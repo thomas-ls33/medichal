@@ -121,7 +121,7 @@ La spécification OpenAPI 3.0 au format JSON est accessible sur **`http://127.0.
 
 ## 🧪 Exécution des Tests
 
-Le projet inclut une suite de tests unitaires, d'intégration et de caractérisation :
+Le projet inclut une suite de tests unitaires et de scénarios d'intégration pour la gestion documentaire :
 
 ```bash
 composer test
@@ -158,6 +158,9 @@ Format d'échange standard : **JSON (`Content-Type: application/json`)**.
 ### 📅 3. Plages Horaires & Calcul des Créneaux Disponibles
 | Méthode | Route | Description | Paramètres / Body |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/api/practitioners/{id}/calendar` | Consulter l'URL du calendrier iCal personnel du praticien | - |
+| `PUT` | `/api/practitioners/{id}/calendar` | Associer un calendrier iCal : les réservations et reports sont refusés (`409`) sur les créneaux qu'il occupe. Calendrier injoignable = réservation autorisée, incident consigné dans `error_log` | `{ "ical_url": "https://exemple.org/dr-martin.ics" }` |
+| `DELETE` | `/api/practitioners/{id}/calendar` | Dissocier le calendrier iCal | - |
 | `GET` | `/api/practitioners/{id}/availabilities` | Consulter les plages de travail hebdomadaires | - |
 | `POST` | `/api/practitioners/{id}/availabilities` | Configurer les plages de travail ou congés | `{ "items": [{ "day_of_week": 1, "start_time": "08:30", "end_time": "12:30", "is_recurring": true }] }` |
 | `GET` | `/api/practitioners/{id}/slots` | **Calculer les créneaux libres pour réservation** | `?date=2026-09-22` ou `?start_date=2026-09-22&end_date=2026-09-29` |

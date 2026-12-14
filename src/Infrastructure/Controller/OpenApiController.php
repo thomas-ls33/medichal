@@ -119,6 +119,51 @@ class OpenApiController extends BaseController
                         ],
                     ],
                 ],
+                '/api/practitioners/{id}/calendar' => [
+                    'get' => [
+                        'summary' => 'Consulter le calendrier iCal personnel du praticien',
+                        'tags' => ['Praticiens'],
+                        'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']]],
+                        'responses' => [
+                            '200' => ['description' => 'URL du calendrier (null si aucun)'],
+                            '404' => ['description' => 'Praticien non trouvé'],
+                        ],
+                    ],
+                    'put' => [
+                        'summary' => 'Associer un calendrier iCal personnel au praticien',
+                        'description' => 'Les réservations et reports sont refusés (409) sur les créneaux occupés dans ce calendrier. Si le calendrier est injoignable, la réservation reste autorisée.',
+                        'tags' => ['Praticiens'],
+                        'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']]],
+                        'requestBody' => [
+                            'required' => true,
+                            'content' => [
+                                'application/json' => [
+                                    'schema' => [
+                                        'type' => 'object',
+                                        'required' => ['ical_url'],
+                                        'properties' => [
+                                            'ical_url' => ['type' => 'string', 'example' => 'https://calendar.example.org/dr-martin.ics'],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'Calendrier associé'],
+                            '404' => ['description' => 'Praticien non trouvé'],
+                            '422' => ['description' => 'URL http(s) invalide'],
+                        ],
+                    ],
+                    'delete' => [
+                        'summary' => 'Dissocier le calendrier iCal du praticien',
+                        'tags' => ['Praticiens'],
+                        'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']]],
+                        'responses' => [
+                            '204' => ['description' => 'Calendrier dissocié'],
+                            '404' => ['description' => 'Praticien non trouvé'],
+                        ],
+                    ],
+                ],
                 '/api/practitioners/{id}/availabilities' => [
                     'get' => [
                         'summary' => 'Obtenir les horaires et règles de travail du praticien',
@@ -343,6 +388,131 @@ class OpenApiController extends BaseController
                         'tags' => ['Rendez-vous'],
                         'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']]],
                         'responses' => ['200' => ['description' => 'Absence enregistrée']],
+                    ],
+                ],
+                '/api/documents' => [
+                    'get' => [
+                        'summary' => 'Lister tous les documents médicaux',
+                        'tags' => ['Documents Médicaux (Inachevé)'],
+                        'parameters' => [
+                            ['name' => 'type', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => ['PRESCRIPTION', 'CONSULTATION_REPORT', 'LAB_REPORT', 'MEDICAL_CERTIFICATE', 'X_RAY', 'OTHER']]],
+                            ['name' => 'patient_id', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string']],
+                            ['name' => 'limit', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'integer', 'example' => 20]],
+                            ['name' => 'offset', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'integer', 'example' => 0]],
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'Liste des documents médicaux'],
+                        ],
+                    ],
+                    'post' => [
+                        'summary' => 'Ajouter un document médical',
+                        'tags' => ['Documents Médicaux (Inachevé)'],
+                        'requestBody' => [
+                            'required' => true,
+                            'content' => [
+                                'application/json' => [
+                                    'schema' => [
+                                        'type' => 'object',
+                                        'required' => ['patient_id'],
+                                        'properties' => [
+                                            'patient_id' => ['type' => 'string'],
+                                            'practitioner_id' => ['type' => 'string'],
+                                            'title' => ['type' => 'string', 'example' => 'Ordonnance bilan sanguin'],
+                                            'type' => ['type' => 'string', 'enum' => ['PRESCRIPTION', 'CONSULTATION_REPORT', 'LAB_REPORT', 'MEDICAL_CERTIFICATE', 'X_RAY', 'OTHER']],
+                                            'file_name' => ['type' => 'string', 'example' => 'bilan_sang.pdf'],
+                                            'mime_type' => ['type' => 'string', 'example' => 'application/pdf'],
+                                            'content_base64' => ['type' => 'string'],
+                                            'tags' => ['type' => 'array', 'items' => ['type' => 'string']],
+                                            'notes' => ['type' => 'string'],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                        'responses' => [
+                            '201' => ['description' => 'Document enregistré'],
+                            '422' => ['description' => 'Paramètre obligatoire manquant'],
+                        ],
+                    ],
+                ],
+                '/api/documents/{id}' => [
+                    'get' => [
+                        'summary' => 'Détails d\'un document médical',
+                        'tags' => ['Documents Médicaux (Inachevé)'],
+                        'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']]],
+                        'responses' => [
+                            '200' => ['description' => 'Détails du document'],
+                            '404' => ['description' => 'Document non trouvé'],
+                        ],
+                    ],
+                    'delete' => [
+                        'summary' => 'Supprimer un document médical',
+                        'tags' => ['Documents Médicaux (Inachevé)'],
+                        'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']]],
+                        'responses' => [
+                            '204' => ['description' => 'Document supprimé'],
+                        ],
+                    ],
+                ],
+                '/api/documents/export' => [
+                    'post' => [
+                        'summary' => 'Export en lot des documents médicaux (Stub)',
+                        'description' => 'Feature inachevée - route menant à un pur stub factice.',
+                        'tags' => ['Documents Médicaux (Inachevé)'],
+                        'requestBody' => [
+                            'required' => false,
+                            'content' => [
+                                'application/json' => [
+                                    'schema' => [
+                                        'type' => 'object',
+                                        'properties' => [
+                                            'patient_ids' => ['type' => 'array', 'items' => ['type' => 'string']],
+                                            'format' => ['type' => 'string', 'example' => 'zip'],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'Réponse stub (feature en cours de développement)'],
+                        ],
+                    ],
+                ],
+                '/api/documents/test-ocr' => [
+                    'post' => [
+                        'summary' => 'Analyse OCR expérimentale (Code de test / TODOs)',
+                        'description' => 'Feature inachevée - route de test avec commentaires TODO/TEST et résultats mockés.',
+                        'tags' => ['Documents Médicaux (Inachevé)'],
+                        'requestBody' => [
+                            'required' => false,
+                            'content' => [
+                                'application/json' => [
+                                    'schema' => [
+                                        'type' => 'object',
+                                        'properties' => [
+                                            'content_base64' => ['type' => 'string'],
+                                            'file_name' => ['type' => 'string', 'example' => 'scan_prescription.png'],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'Résultat mocké OCR avec avertissements TODO'],
+                        ],
+                    ],
+                ],
+                '/api/patients/{id}/documents' => [
+                    'get' => [
+                        'summary' => 'Consulter les documents d\'un patient',
+                        'tags' => ['Documents Médicaux (Inachevé)'],
+                        'parameters' => [
+                            ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']],
+                            ['name' => 'type', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string']],
+                        ],
+                        'responses' => [
+                            '200' => ['description' => 'Documents du patient'],
+                        ],
                     ],
                 ],
             ],

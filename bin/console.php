@@ -21,6 +21,9 @@ switch ($action) {
         echo "GET    /api/practitioners/{id}           -> Détail praticien\n";
         echo "PUT    /api/practitioners/{id}           -> Modifier praticien\n";
         echo "DELETE /api/practitioners/{id}           -> Supprimer praticien\n";
+        echo "GET    /api/practitioners/{id}/calendar  -> Calendrier iCal personnel\n";
+        echo "PUT    /api/practitioners/{id}/calendar  -> Associer un calendrier iCal (ical_url)\n";
+        echo "DELETE /api/practitioners/{id}/calendar  -> Dissocier le calendrier iCal\n";
         echo "GET    /api/practitioners/{id}/availabilities -> Plages de travail\n";
         echo "POST   /api/practitioners/{id}/availabilities -> Définir plages\n";
         echo "GET    /api/practitioners/{id}/slots     -> Calcul des créneaux libres (?date=...)\n";
@@ -38,6 +41,13 @@ switch ($action) {
         echo "PATCH  /api/appointments/{id}/cancel     -> Annuler rendez-vous\n";
         echo "PATCH  /api/appointments/{id}/complete   -> Terminer rendez-vous\n";
         echo "PATCH  /api/appointments/{id}/no-show    -> Marquer absence patient\n";
+        echo "GET    /api/documents                    -> Lister les documents médicaux\n";
+        echo "POST   /api/documents                    -> Créer/téléverser un document médical\n";
+        echo "GET    /api/documents/{id}               -> Détail d'un document médical\n";
+        echo "DELETE /api/documents/{id}               -> Supprimer un document médical\n";
+        echo "POST   /api/documents/export             -> Export groupé de documents (STUB)\n";
+        echo "POST   /api/documents/test-ocr           -> Analyse OCR expérimentale (TODO / TEST)\n";
+        echo "GET    /api/patients/{id}/documents      -> Documents d'un patient\n";
         break;
 
     case 'seed':

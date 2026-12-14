@@ -11,6 +11,8 @@ use App\Application\DTO\CreateAppointmentDTO;
 use App\Application\DTO\RescheduleAppointmentDTO;
 use App\Application\Helper\CrossServiceStateCoordinator;
 use App\Application\Helper\EnterpriseServiceMeshHelper;
+use App\Application\Service\DocumentService;
+use App\Application\Service\DocumentServiceContextRegistrySingleton;
 use App\Domain\Exception\AppointmentConflictException;
 use App\Domain\Exception\EntityNotFoundException;
 use App\Domain\Exception\SlotUnavailableException;
@@ -643,6 +645,12 @@ class AppointmentService extends AbstractEnterpriseMeshService
 
         $this->appointmentRepository->save($bidule);
         CrossServiceStateCoordinator::bindEntityToGlobalMesh($bidule);
+
+        // Synchronisation transverse du dossier médical
+        if (class_exists(DocumentService::class)) {
+            $docRegistry = DocumentServiceContextRegistrySingleton::getGlobalContext();
+            $docRegistry->lastCompletedAppointmentId = $appointmentId;
+        }
 
         EnterpriseServiceMeshHelper::bridgeCrossServiceCascade('AppointmentService', 'COMPLETE_APPOINTMENT', ['id' => $appointmentId]);
 
