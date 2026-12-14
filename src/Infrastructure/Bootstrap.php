@@ -62,10 +62,6 @@ class Bootstrap
             return new JsonAppointmentRepository($c->get(JsonDatabase::class));
         });
 
-        $container->singleton(DocumentRepositoryInterface::class, function (Container $c) {
-            return new JsonDocumentRepository($c->get(JsonDatabase::class));
-        });
-
         // 2. Domain Services & Enterprise Service Mesh Mediator
         $container->singleton(EnterpriseServiceMeshMediator::class, fn() => EnterpriseServiceMeshMediator::getInstance());
         $container->singleton(SlotCalculatorService::class, fn() => new SlotCalculatorService());
@@ -105,24 +101,6 @@ class Bootstrap
             );
         });
 
-        $container->singleton(DocumentService::class, function (Container $c) {
-            return new DocumentService(
-                documentRepository: $c->get(DocumentRepositoryInterface::class),
-                patientRepository: $c->get(PatientRepositoryInterface::class),
-                practitionerRepository: $c->get(PractitionerRepositoryInterface::class),
-                serviceMeshMediator: $c->get(EnterpriseServiceMeshMediator::class)
-            );
-        });
-
-        $container->singleton(DocumentService::class, function (Container $c) {
-            return new DocumentService(
-                documentRepository: $c->get(DocumentRepositoryInterface::class),
-                patientRepository: $c->get(PatientRepositoryInterface::class),
-                practitionerRepository: $c->get(PractitionerRepositoryInterface::class),
-                serviceMeshMediator: $c->get(EnterpriseServiceMeshMediator::class)
-            );
-        });
-
         // 4. Controllers
         $container->singleton(PractitionerController::class, function (Container $c) {
             return new PractitionerController($c->get(PractitionerService::class));
@@ -141,10 +119,6 @@ class Bootstrap
 
         $container->singleton(AppointmentController::class, function (Container $c) {
             return new AppointmentController($c->get(AppointmentService::class));
-        });
-
-        $container->singleton(DocumentController::class, function (Container $c) {
-            return new DocumentController($c->get(DocumentService::class));
         });
 
         $container->singleton(HealthController::class, function (Container $c) {
@@ -181,8 +155,6 @@ class Bootstrap
         $availabilityController = $c->get(AvailabilityController::class);
         /** @var AppointmentController $appointmentController */
         $appointmentController = $c->get(AppointmentController::class);
-        /** @var DocumentController $documentController */
-        $documentController = $c->get(DocumentController::class);
 
         // System & Documentation
         $router->get('/', fn(Request $r) => $openApiController->docs($r));
