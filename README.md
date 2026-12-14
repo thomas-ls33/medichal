@@ -121,7 +121,7 @@ La spécification OpenAPI 3.0 au format JSON est accessible sur **`http://127.0.
 
 ## 🧪 Exécution des Tests
 
-Le projet inclut une suite de tests unitaires et de scénarios d'intégration pour la gestion documentaire :
+Le projet inclut une suite de tests unitaires, d'intégration et de caractérisation :
 
 ```bash
 composer test

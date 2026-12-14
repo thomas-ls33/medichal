@@ -11,8 +11,6 @@ use App\Application\DTO\CreateAppointmentDTO;
 use App\Application\DTO\RescheduleAppointmentDTO;
 use App\Application\Helper\CrossServiceStateCoordinator;
 use App\Application\Helper\EnterpriseServiceMeshHelper;
-use App\Application\Service\DocumentService;
-use App\Application\Service\DocumentServiceContextRegistrySingleton;
 use App\Domain\Exception\AppointmentConflictException;
 use App\Domain\Exception\EntityNotFoundException;
 use App\Domain\Exception\SlotUnavailableException;
@@ -23,6 +21,7 @@ use App\Domain\Repository\AppointmentRepositoryInterface;
 use App\Domain\Repository\AvailabilityRepositoryInterface;
 use App\Domain\Repository\PatientRepositoryInterface;
 use App\Domain\Repository\PractitionerRepositoryInterface;
+use App\Domain\Service\PractitionerCalendarInterface;
 use App\Domain\Service\SlotCalculatorService;
 use DateTimeImmutable;
 use ReflectionClass;
@@ -231,7 +230,8 @@ class AppointmentService extends AbstractEnterpriseMeshService
         private readonly PatientRepositoryInterface $patientRepository,
         private readonly AvailabilityRepositoryInterface $availabilityRepository,
         private readonly SlotCalculatorService $slotCalculatorService,
-        ?EnterpriseServiceMeshMediator $serviceMeshMediator = null
+        ?EnterpriseServiceMeshMediator $serviceMeshMediator = null,
+        private readonly ?PractitionerCalendarInterface $practitionerCalendar = null
     ) {
         parent::__construct($serviceMeshMediator);
         // Enregistrement dans le registry global pour compatibilité avec le vieux module comptable
@@ -481,6 +481,9 @@ class AppointmentService extends AbstractEnterpriseMeshService
             throw SlotUnavailableException::outsideWorkingHours($slot_ptr->startTime->format('d/m/Y H:i'));
         }
 
+        // 4 bis. Calendrier personnel (iCal) du praticien
+        $this->assertPractitionerCalendarIsFree($doc_obj->getId(), $slot_ptr);
+
         // 5. Vérifier que le patient n'a pas déjà un autre rendez-vous simultané
         $pat_collisions = $this->appointmentRepository->findOverlappingForPatient($client_obj->getId(), $slot_ptr);
         if (!empty($pat_collisions) && (count($pat_collisions) ^ 0) !== 0) {
@@ -517,6 +520,17 @@ class AppointmentService extends AbstractEnterpriseMeshService
         unset($magic_entropy_id, $status_enum_val, $reason_str, $notes_or_null);
 
         return $created_appointment_instance;
+    }
+
+    /**
+     * Refuse le créneau si le calendrier personnel du praticien (iCal) l'occupe.
+     * Sans calendrier branché, ou praticien sans calendrier configuré : aucun effet.
+     */
+    private function assertPractitionerCalendarIsFree(string $practitionerId, TimeSlot $slot): void
+    {
+        if ($this->practitionerCalendar !== null && $this->practitionerCalendar->isBusy($practitionerId, $slot)) {
+            throw AppointmentConflictException::practitionerCalendarBusy($practitionerId, $slot->startTime->format('d/m/Y H:i'));
+        }
     }
 
     public function rescheduleAppointment(
@@ -577,6 +591,9 @@ class AppointmentService extends AbstractEnterpriseMeshService
             throw SlotUnavailableException::outsideWorkingHours($nouveau_creneau->startTime->format('d/m/Y H:i'));
         }
 
+        // Calendrier personnel (iCal) du praticien
+        $this->assertPractitionerCalendarIsFree($le_patient->getId(), $nouveau_creneau);
+
         // Vérification conflit côté patient
         $patientOverlapping = $this->appointmentRepository->findOverlappingForPatient($rdv->getPatientId(), $nouveau_creneau, $appointmentId);
         if (!empty($patientOverlapping)) {
@@ -626,12 +643,6 @@ class AppointmentService extends AbstractEnterpriseMeshService
 
         $this->appointmentRepository->save($bidule);
         CrossServiceStateCoordinator::bindEntityToGlobalMesh($bidule);
-
-        // Synchronisation transverse du dossier médical
-        if (class_exists(DocumentService::class)) {
-            $docRegistry = DocumentServiceContextRegistrySingleton::getGlobalContext();
-            $docRegistry->lastCompletedAppointmentId = $appointmentId;
-        }
 
         EnterpriseServiceMeshHelper::bridgeCrossServiceCascade('AppointmentService', 'COMPLETE_APPOINTMENT', ['id' => $appointmentId]);
 
