@@ -172,6 +172,61 @@ class PractitionerCalendarTest extends TestCase
         $this->assertStringContainsString('en dehors des heures de consultation', $this->body($res)['error']['message']);
     }
 
+    // --- Créneaux proposés ---------------------------------------------------------------
+
+    public function testLesCreneauxOccupesDansLeCalendrierNeSontPasProposes(): void
+    {
+        $avant = $this->slotStarts();
+        $this->assertContains('2030-01-07T10:00:00+00:00', $avant);
+
+        $this->configureCalendar($this->busyOn('20300107T100000', '20300107T110000'));
+        $apres = $this->slotStarts();
+
+        $this->assertNotContains('2030-01-07T10:00:00+00:00', $apres);
+        $this->assertNotContains('2030-01-07T10:30:00+00:00', $apres);
+        $this->assertSame(array_values(array_diff($avant, ['2030-01-07T10:00:00+00:00', '2030-01-07T10:30:00+00:00'])), $apres);
+    }
+
+    public function testUnCreneauProposeEstToujoursReservable(): void
+    {
+        $this->configureCalendar($this->busyOn('20300107T100000', '20300107T110000'));
+
+        foreach ($this->slotStarts() as $start) {
+            $end = (new \DateTimeImmutable($start))->modify('+30 minutes')->format('Y-m-d H:i');
+            $res = $this->book((new \DateTimeImmutable($start))->format('Y-m-d H:i'), $end);
+            $this->assertSame(201, $res->getStatusCode(), "créneau $start proposé mais refusé");
+            $this->call('PATCH', '/api/appointments/' . $this->body($res)['data']['id'] . '/cancel', ['reason' => 'test']);
+        }
+    }
+
+    public function testLeCalendrierNEstTelechargeQuUneFoisPourToutesLesCreneauxDuJour(): void
+    {
+        $this->configureCalendar($this->busyOn('20300107T100000', '20300107T110000'));
+        $this->fetcher->calls = 0;
+
+        $this->slotStarts();
+
+        $this->assertSame(1, $this->fetcher->calls);
+    }
+
+    public function testCalendrierInjoignableLaisseTousLesCreneauxEtNEssaieQuUneFois(): void
+    {
+        $avant = $this->slotStarts();
+        $this->configureCalendar('');
+        $this->fetcher->failure = new \RuntimeException('timeout');
+        $this->fetcher->calls = 0;
+
+        $this->assertSame($avant, $this->slotStarts());
+        $this->assertSame(1, $this->fetcher->calls);
+    }
+
+    public function testSansCalendrierLesCreneauxNeChangentPasEtRienNEstTelecharge(): void
+    {
+        $this->slotStarts();
+
+        $this->assertSame(0, $this->fetcher->calls);
+    }
+
     // --- Report --------------------------------------------------------------------------
 
     public function testReportRefuseSiLeNouveauCreneauEstOccupeDansLeCalendrier(): void
@@ -200,6 +255,15 @@ class PractitionerCalendarTest extends TestCase
     }
 
     // --- Helpers -------------------------------------------------------------------------
+
+    /** @return string[] débuts des créneaux proposés le lundi 7 janvier 2030 */
+    private function slotStarts(): array
+    {
+        $res = $this->call('GET', "/api/practitioners/{$this->docId}/slots", [], ['date' => '2030-01-07']);
+        $slots = $this->body($res)['data']['slots']['2030-01-07'] ?? [];
+
+        return array_column($slots, 'start_time');
+    }
 
     private function configureCalendar(string $icsContent): void
     {
@@ -242,9 +306,9 @@ class PractitionerCalendarTest extends TestCase
         return json_decode((string) json_encode($response->getData()), true) ?? [];
     }
 
-    private function call(string $method, string $uri, array $body = []): \App\Infrastructure\Http\Response
+    private function call(string $method, string $uri, array $body = [], array $query = []): \App\Infrastructure\Http\Response
     {
-        return $this->router->dispatch(new Request($method, $uri, bodyParams: $body));
+        return $this->router->dispatch(new Request($method, $uri, queryParams: $query, bodyParams: $body));
     }
 }
 

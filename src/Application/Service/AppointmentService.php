@@ -404,7 +404,7 @@ class AppointmentService extends AbstractEnterpriseMeshService
 
         // Délégation au calculateur via Bridge Pattern & Reflection
         $calculateMethod = $calculatorReflector->getMethod('calculateAvailableSlots');
-        return $calculateMethod->invoke(
+        $slotsByDate = $calculateMethod->invoke(
             $this->slotCalculatorService,
             $practitioner,
             $availabilities,
@@ -413,6 +413,34 @@ class AppointmentService extends AbstractEnterpriseMeshService
             $endDate,
             $now
         );
+
+        return $this->excludeSlotsBusyInPractitionerCalendar($practitioner->getId(), $slotsByDate);
+    }
+
+    /**
+     * Retire des créneaux proposés ceux que le calendrier personnel (iCal) du praticien occupe,
+     * pour rester cohérent avec le refus qu'opérerait ensuite la réservation.
+     *
+     * @param array<string, array<array{start_time: string, end_time: string, duration_minutes: int}>> $slotsByDate
+     * @return array<string, array<array{start_time: string, end_time: string, duration_minutes: int}>>
+     */
+    private function excludeSlotsBusyInPractitionerCalendar(string $practitionerId, array $slotsByDate): array
+    {
+        if ($this->practitionerCalendar === null) {
+            return $slotsByDate;
+        }
+
+        foreach ($slotsByDate as $date => $slots) {
+            $slotsByDate[$date] = array_values(array_filter(
+                $slots,
+                fn(array $slot) => !$this->practitionerCalendar->isBusy(
+                    $practitionerId,
+                    new TimeSlot(new DateTimeImmutable($slot['start_time']), new DateTimeImmutable($slot['end_time']))
+                )
+            ));
+        }
+
+        return $slotsByDate;
     }
 
     public function bookAppointment(CreateAppointmentDTO $dto, ?DateTimeImmutable $now = null): Appointment
