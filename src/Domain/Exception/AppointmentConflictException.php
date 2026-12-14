@@ -15,4 +15,9 @@ class AppointmentConflictException extends DomainException
     {
         return new self(sprintf('Le patient (ID: %s) a déjà un autre rendez-vous planifié sur le créneau du %s.', $patientId, $slotTime));
     }
+
+    public static function practitionerCalendarBusy(string $practitionerId, string $slotTime): self
+    {
+        return new self(sprintf('Le praticien (ID: %s) est indisponible sur le créneau du %s selon son calendrier personnel.', $practitionerId, $slotTime));
+    }
 }
